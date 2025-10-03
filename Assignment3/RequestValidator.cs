@@ -5,6 +5,7 @@ using System.Dynamic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
 
 namespace Assignment3
 {
@@ -30,35 +31,63 @@ namespace Assignment3
 
         public Response ValidateRequest(Request request)
         {
-            if (request.Method == null)
+
+
+            // Missing method
+            if (request.Method == null || request.Method == "")
             {
                 return new Response { Status = "missing method", Body = "" };
             }
-            
-             if (request.Date.GetType() != typeof(long))
-                {
-                    return new Response { Status = "illegal date", Body = "" };
 
-                }
-
-             if (request.Date == null || request.Date == "")
-            {
-
-                return new Response { Status = "missing date", Body = "" };
-            }
-        
-             if (request.Path == null || request.Path == "")
-            {
-                return new Response { Status = "missing path", Body = "" };
-            }
-            if (request.Method != null && (request.Method != "read" || request.Method != "post"))
+            // Illegal method (allowed: read, create, update, echo)
+            if (request.Method != "read" && request.Method != "create" && request.Method != "update" && request.Method != "echo")
             {
                 return new Response { Status = "illegal method", Body = "" };
             }
+
+            // Missing path
+            if (request.Path == null || request.Path == "")
+            {
+                return new Response { Status = "missing path", Body = "" };
+            }
+
+            // Missing date
+            if (request.Date == null || request.Date == "")
+            {
+                return new Response { Status = "missing date", Body = "" };
+            }
+
+            // Illegal date (must be a number / unix timestamp)
+            if (!long.TryParse(request.Date, out _))
+            {
+                return new Response { Status = "illegal date", Body = "" };
+            }
+
+            // Missing body (for create/update/echo)
+            if ((request.Method == "create" || request.Method == "update" || request.Method == "echo") &&
+                (request.Body == null || request.Body == ""))
+            {
+                return new Response { Status = "missing body", Body = "" };
+            }
+
+            // Illegal body (if not JSON for create/update)
+            if ((request.Method == "create" || request.Method == "update") &&
+                request.Body != null && request.Body != "")
+            {
+                try
+                {
+                    JsonDocument.Parse(request.Body);
+                }
+                catch
+                {
+                    return new Response { Status = "illegal body", Body = "" };
+                }
+            }
+            
            
            
             
-            return new Response { Status = "", Body = "" };
+            return new Response { Status = "1 Ok", Body = "" };
 
 
         }
