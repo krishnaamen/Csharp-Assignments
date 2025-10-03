@@ -22,12 +22,14 @@ namespace Assignment3
 
         public Dictionary<statusCode, string> StatusMessages { get; } = new(){
             {statusCode.Ok,"1 Ok"},
-            {statusCode.BadRequest,"40"},
-            {statusCode.Created,"1 Ok"},
-            {statusCode.Error,"1 Ok"},
-            {statusCode.Updated,"1 Ok"},
-            {statusCode.NotFound,"1 Ok"},
+            {statusCode.Created,"2 Created"},
+            {statusCode.Updated,"3 Updated"},
+            {statusCode.BadRequest,"4 Bad Request"},
+            {statusCode.NotFound,"5 Not found"},
+            {statusCode.Error,"6 Error"},
         };
+        
+
 
         public Response ValidateRequest(Request request)
         {
@@ -83,10 +85,10 @@ namespace Assignment3
                     return new Response { Status = "illegal body", Body = "" };
                 }
             }
-            
-           
-           
-            
+
+
+
+
             return new Response { Status = "1 Ok", Body = "" };
 
 
