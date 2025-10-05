@@ -109,7 +109,7 @@ public class PartIITests
         }
 
         /* Date Tests */   
-    /*
+    
         [Fact]
         public void Constraint_RequestWithoutDate_ShouldReturnMissingDate()
         {
@@ -121,7 +121,7 @@ public class PartIITests
 
             Assert.Contains("missing date", response.Status.ToLower());
         }
-     
+     /*
         [Fact]
         public void Constraint_RequestWhereDateIsNotUnixTime_ShouldReturnIllegalDate()
         {

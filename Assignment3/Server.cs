@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Linq;
 using Assignment3;
 
 int port = 5000;
@@ -48,21 +49,32 @@ void HandleClient(TcpClient client)
             new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
         );
 
-    
         Response response;
 
-        if (string.IsNullOrWhiteSpace(request?.Method) ||
-            (request.Method != "read" && request.Method != "write"))
+        var validMethods = new[] { "create", "read", "update", "delete" };
+         if (string.IsNullOrWhiteSpace(request?.Date))
+            {
+                response = new Response { Status = "Missing date" };
+            }
+            else if (!long.TryParse(request.Date, out _))
+            {
+                response = new Response { Status = "Illegal date" };
+            }
+        else if (string.IsNullOrWhiteSpace(request?.Method) || !validMethods.Contains(request.Method))
         {
             response = new Response { Status = "Illegal method" };
         }
-        else if (request.Path != "/api/xxx") 
+        else if (string.IsNullOrWhiteSpace(request.Path))
+        {
+            response = new Response { Status = "Missing path" };
+        }
+        else if (request.Path != "/api/xxx")
         {
             response = new Response { Status = "5 Not found" };
         }
         else
         {
-            response = new Response { Status = "1 Ok" }; 
+            response = new Response { Status = "1 Ok" };
         }
 
         string responseJson = JsonSerializer.Serialize(
