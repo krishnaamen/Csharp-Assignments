@@ -66,7 +66,7 @@ public class PartIITests
         }
 
     [Fact]
-        /*
+     
         public void Constraint_RequestWithUnknownMethod_ShouldReturnIllegalMethod()
     {
         var client = Connect();
@@ -84,6 +84,7 @@ public class PartIITests
 
         Assert.Contains("illegal method", response.Status.ToLower());
     }
+       
 
         [Theory]
         [InlineData("create")]
@@ -107,8 +108,8 @@ public class PartIITests
             Assert.Contains("missing path", response.Status.ToLower());
         }
 
-        /* Date Tests    
-    
+        /* Date Tests */   
+    /*
         [Fact]
         public void Constraint_RequestWithoutDate_ShouldReturnMissingDate()
         {
@@ -120,7 +121,7 @@ public class PartIITests
 
             Assert.Contains("missing date", response.Status.ToLower());
         }
-
+     
         [Fact]
         public void Constraint_RequestWhereDateIsNotUnixTime_ShouldReturnIllegalDate()
         {
@@ -140,7 +141,8 @@ public class PartIITests
             Assert.Contains("illegal date", response.Status.ToLower());
         }
 
-        /* Body Tests    
+    /* Body Tests */  
+        /*
     
         [Theory]
         [InlineData("create")]

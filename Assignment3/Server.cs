@@ -48,11 +48,22 @@ void HandleClient(TcpClient client)
             new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
         );
 
-        
+    
+        Response response;
 
-
-
-        var response = new Response { Status = "5 Not found" };
+        if (string.IsNullOrWhiteSpace(request?.Method) ||
+            (request.Method != "read" && request.Method != "write"))
+        {
+            response = new Response { Status = "Illegal method" };
+        }
+        else if (request.Path != "/api/xxx") 
+        {
+            response = new Response { Status = "5 Not found" };
+        }
+        else
+        {
+            response = new Response { Status = "1 Ok" }; 
+        }
 
         string responseJson = JsonSerializer.Serialize(
             response,
