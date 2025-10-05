@@ -51,7 +51,7 @@ void HandleClient(TcpClient client)
 
         Response response;
 
-        var validMethods = new[] { "create", "read", "update", "delete" };
+        var validMethods = new[] { "create", "read", "update", "delete", "echo" };
          if (string.IsNullOrWhiteSpace(request?.Date))
             {
                 response = new Response { Status = "Missing date" };
@@ -68,6 +68,12 @@ void HandleClient(TcpClient client)
         {
             response = new Response { Status = "Missing path" };
         }
+        else if ((request.Method == "create" || request.Method == "update" || request.Method == "echo")
+                && string.IsNullOrWhiteSpace(request.Body))
+        {
+            response = new Response { Status = "Missing body" };
+        }
+
         else if (request.Path != "/api/xxx")
         {
             response = new Response { Status = "5 Not found" };
