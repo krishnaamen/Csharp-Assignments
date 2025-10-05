@@ -164,7 +164,7 @@ public class PartIITests
 
             Assert.Contains("missing body", response.Status.ToLower());
         }
-/*
+
 //(Deepesh and Amad)
         [Fact]
         public void Constraint_RequestUpdateWithoutJsonBody_ShouldReturnIllegalBody()
@@ -185,35 +185,9 @@ public class PartIITests
 
             Assert.Contains("illegal body", response.Status.ToLower());
 
-        }
-
-        /* Echo Test   
-    [Fact]
-    public void Echo_RequestWithBody_ShouldReturnBody()
-    {
-        var client = Connect();
-
-        var request = new
-        {
-            Method = "echo",
-            Date = UnixTimestamp(),
-            Body = "Hello World"
-        };
-
-        client.SendRequest(request.ToJson());
-        var response = client.ReadResponse();
-
-        Assert.Equal("Hello World", response.Body);
-
     }
 
-    //////////////////////////////////////////////////////////
-    /// 
-    /// Testing API 
-    /// 
-    ////////////////////////////////////////////////////////// 
 
-    /* Path tests  
 
 
 
@@ -299,10 +273,6 @@ public class PartIITests
         Assert.Equal(expectedResponse.ToJson().ToLower(), response.ToJson().ToLower());
     }
 
-
-
-    /* Read tests 
-
     [Fact]
     public void Request_ReadCategories_ShouldReturnOkAndListOfCategoriesInBody()
     {
@@ -334,7 +304,7 @@ public class PartIITests
         Assert.Equal(expectedResponse.ToJson(), response.ToJson());
     }
 
-
+/*
 // (Bhisma)
 
     [Fact]
@@ -588,6 +558,10 @@ public class PartIITests
         client.Connect(IPAddress.Loopback, Port);
         return client;
     }
+}
+
+internal class Echo
+{
 }
 
 public static class Util
