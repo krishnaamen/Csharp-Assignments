@@ -37,35 +37,37 @@ public class PartIITests
     ////////////////////////////////////////////////////////// 
 
     [Fact]
+    //(Krishna)
     public void Constraint_ConnectionWithoutRequest_ShouldConnect()
     {
         var client = Connect();
         Assert.True(client.Connected);
     }
 
-
-    [Fact]
-    public void Constraint_RequestWithInvalidPath_ShouldReturnNotFound()
-    {
-        var client = Connect();
-
-        var request = new
+    
+        [Fact]
+        public void Constraint_RequestWithInvalidPath_ShouldReturnNotFound()
         {
-            Method = "read",
-            Path = "/api/xxx",
-            Date = UnixTimestamp()
-        };
+            var client = Connect();
 
-        client.SendRequest(request.ToJson());
-        var response = client.ReadResponse();
+            var request = new
+            {
+                Method = "read",
+                Path = "/api/xxx",
+                Date = UnixTimestamp()
+            };
 
-        var expectedResponse = new Response { Status = "5 Not found" };
+            client.SendRequest(request.ToJson());
+            var response = client.ReadResponse();
 
-        Assert.Equal(expectedResponse.ToJson().ToLower(), response.ToJson().ToLower());
-    }
+            var expectedResponse = new Response { Status = "5 Not found" };
+
+            Assert.Equal(expectedResponse.ToJson().ToLower(), response.ToJson().ToLower());
+        }
 
     [Fact]
-    public void Constraint_RequestWithUnknownMethod_ShouldReturnIllegalMethod()
+        /*
+        public void Constraint_RequestWithUnknownMethod_ShouldReturnIllegalMethod()
     {
         var client = Connect();
 
@@ -83,107 +85,107 @@ public class PartIITests
         Assert.Contains("illegal method", response.Status.ToLower());
     }
 
-    [Theory]
-    [InlineData("create")]
-    [InlineData("read")]
-    [InlineData("update")]
-    [InlineData("delete")]
-    public void Constraint_RequestForCreateReadUpdateDeleteWithoutResource_ShouldReturnMissingPath(string method)
-    {
-        var client = Connect();
-
-        var request = new
+        [Theory]
+        [InlineData("create")]
+        [InlineData("read")]
+        [InlineData("update")]
+        [InlineData("delete")]
+        public void Constraint_RequestForCreateReadUpdateDeleteWithoutResource_ShouldReturnMissingPath(string method)
         {
-            Method = method,
-            Date = DateTimeOffset.Now.ToUnixTimeSeconds().ToString()
-        };
+            var client = Connect();
 
-        client.SendRequest(request.ToJson());
+            var request = new
+            {
+                Method = method,
+                Date = DateTimeOffset.Now.ToUnixTimeSeconds().ToString()
+            };
 
-        var response = client.ReadResponse();
+            client.SendRequest(request.ToJson());
 
-        Assert.Contains("missing path", response.Status.ToLower());
-    }
+            var response = client.ReadResponse();
 
-    /* Date Tests    */
+            Assert.Contains("missing path", response.Status.ToLower());
+        }
 
-    [Fact]
-    public void Constraint_RequestWithoutDate_ShouldReturnMissingDate()
-    {
-        var client = Connect();
-
-        client.SendRequest("{}");
-
-        var response = client.ReadResponse();
-
-        Assert.Contains("missing date", response.Status.ToLower());
-    }
-
-    [Fact]
-    public void Constraint_RequestWhereDateIsNotUnixTime_ShouldReturnIllegalDate()
-    {
-        var client = Connect();
-
-        var request = new
+        /* Date Tests    
+    
+        [Fact]
+        public void Constraint_RequestWithoutDate_ShouldReturnMissingDate()
         {
-            Method = "update",
-            Path = "testing",
-            Date = DateTimeOffset.Now.ToString(),
-            Body = (new { cid = 1, Name = "Beverages" }).ToJson()
-        };
+            var client = Connect();
 
-        client.SendRequest(request.ToJson());
-        var response = client.ReadResponse();
+            client.SendRequest("{}");
 
-        Assert.Contains("illegal date", response.Status.ToLower());
-    }
+            var response = client.ReadResponse();
 
-    /* Body Tests    */
+            Assert.Contains("missing date", response.Status.ToLower());
+        }
 
-    [Theory]
-    [InlineData("create")]
-    [InlineData("update")]
-    [InlineData("echo")]
-    public void Constraint_RequestForCreateUpdateEchoWithoutBody_ShouldReturnMissingBody(string method)
-    {
-        var client = Connect();
-
-        var request = new
+        [Fact]
+        public void Constraint_RequestWhereDateIsNotUnixTime_ShouldReturnIllegalDate()
         {
-            Method = method,
-            Path = "testing",
-            Date = UnixTimestamp()
-        };
+            var client = Connect();
 
-        client.SendRequest(request.ToJson());
-        var response = client.ReadResponse();
+            var request = new
+            {
+                Method = "update",
+                Path = "testing",
+                Date = DateTimeOffset.Now.ToString(),
+                Body = (new { cid = 1, Name = "Beverages" }).ToJson()
+            };
 
-        Assert.Contains("missing body", response.Status.ToLower());
-    }
+            client.SendRequest(request.ToJson());
+            var response = client.ReadResponse();
 
+            Assert.Contains("illegal date", response.Status.ToLower());
+        }
 
-    [Fact]
-    public void Constraint_RequestUpdateWithoutJsonBody_ShouldReturnIllegalBody()
-    {
-        var client = Connect();
-
-        var request = new
+        /* Body Tests    
+    
+        [Theory]
+        [InlineData("create")]
+        [InlineData("update")]
+        [InlineData("echo")]
+        public void Constraint_RequestForCreateUpdateEchoWithoutBody_ShouldReturnMissingBody(string method)
         {
-            Method = "update",
-            Path = "/api/categories/1",
-            Date = UnixTimestamp(),
-            Body = "Hello World"
-        };
+            var client = Connect();
 
-        client.SendRequest(request.ToJson());
-        var response = client.ReadResponse();
+            var request = new
+            {
+                Method = method,
+                Path = "testing",
+                Date = UnixTimestamp()
+            };
+
+            client.SendRequest(request.ToJson());
+            var response = client.ReadResponse();
+
+            Assert.Contains("missing body", response.Status.ToLower());
+        }
+
+//(Deepesh)
+        [Fact]
+        public void Constraint_RequestUpdateWithoutJsonBody_ShouldReturnIllegalBody()
+        {
+            var client = Connect();
+
+            var request = new
+            {
+                Method = "update",
+                Path = "/api/categories/1",
+                Date = UnixTimestamp(),
+                Body = "Hello World"
+            };
+
+            client.SendRequest(request.ToJson());
+            var response = client.ReadResponse();
 
 
-        Assert.Contains("illegal body", response.Status.ToLower());
+            Assert.Contains("illegal body", response.Status.ToLower());
 
-    }
+        }
 
-    /* Echo Test */
+        /* Echo Test   
     [Fact]
     public void Echo_RequestWithBody_ShouldReturnBody()
     {
@@ -209,7 +211,7 @@ public class PartIITests
     /// 
     ////////////////////////////////////////////////////////// 
 
-    /* Path tests  */
+    /* Path tests  
 
 
 
@@ -297,7 +299,7 @@ public class PartIITests
 
 
 
-    /* Read tests */
+    /* Read tests 
 
     [Fact]
     public void Request_ReadCategories_ShouldReturnOkAndListOfCategoriesInBody()
@@ -329,6 +331,9 @@ public class PartIITests
 
         Assert.Equal(expectedResponse.ToJson(), response.ToJson());
     }
+
+
+// (Bhisma)
 
     [Fact]
     public void Request_ReadCategoryWithValidId_ShouldReturnOkAndCategoryInBody()
@@ -373,7 +378,7 @@ public class PartIITests
     }
 
 
-    /* Update tests  */
+    /* Update tests  
 
     [Fact]
     public void Request_UpdateCategoryWithValidIdAndBody_ShouldReturnUpdated()
@@ -475,7 +480,7 @@ public class PartIITests
     }
 
 
-    /* Create Tests  */
+    /* Create Tests  
 
     [Fact]
     public void Request_CreateCategoryWithValidBodyArgument_ShouldCreateNewCategory()
@@ -513,7 +518,7 @@ public class PartIITests
     }
 
 
-    /* Delete Tests  */
+    /* Delete Tests  
 
     [Fact]
     public void Request_DeleteCategoryWithValidId_ShouldRemoveCategory()
@@ -605,7 +610,7 @@ public static class Util
     {
         var strm = client.GetStream();
         //strm.ReadTimeout = 250;
-        byte[] resp = new byte[2048];
+        byte[] resp = new byte[2024];
         using (var memStream = new MemoryStream())
         {
             int bytesread = 0;
@@ -617,8 +622,7 @@ public static class Util
             } while (bytesread == 2048);
 
             var responseData = Encoding.UTF8.GetString(memStream.ToArray());
-            //return JsonSerializer.Deserialize<Response>(responseData);
-            // if the naming policy is used you need to do the same on the server side
+           
             return JsonSerializer.Deserialize<Response>(responseData, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
         }
     }

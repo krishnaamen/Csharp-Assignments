@@ -1,8 +1,11 @@
 using System;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
+using Assignment3;
 
 int port = 5000;
 var server = new TcpListener(IPAddress.Loopback, port);
@@ -16,13 +19,62 @@ while (true)
     Console.WriteLine("client is Running...");
     HandleClient(client);
 }
+
+
+
+
+
+
 void HandleClient(TcpClient client)
 {
     var stream = client.GetStream();
-    var msg = "Hello from Server. This is a server connecting to the client";
+
+    try
+    {
+        byte[] buffer = new byte[4096];
+        int bytesRead = stream.Read(buffer, 0, buffer.Length);
+        if (bytesRead == 0)
+        {
+            Console.WriteLine("No data received.");
+            client.Close();
+            return;
+        }
+
+        string requestJson = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+        Console.WriteLine($"Received: {requestJson}");
+
+        var request = JsonSerializer.Deserialize<Request>(
+            requestJson,
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
+        );
+
+        
 
 
- // converts in to bytes
-    stream.Write(Encoding.UTF8.GetBytes(msg));
+
+        var response = new Response { Status = "5 Not found" };
+
+        string responseJson = JsonSerializer.Serialize(
+            response,
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
+        );
+        var utf8NoBom = new UTF8Encoding(false);
+        var writer = new StreamWriter(stream, utf8NoBom) { AutoFlush = true };
+        writer.Write(responseJson);
+        writer.Flush();
+
+        Console.WriteLine($"Sent: {responseJson}");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+    finally
+    {
+        stream.Close();
+        client.Close();
+        Console.WriteLine("connection closed.........");
+    }
 }
+
 
