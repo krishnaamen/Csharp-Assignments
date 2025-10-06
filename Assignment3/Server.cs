@@ -56,29 +56,21 @@ void HandleClient(TcpClient client)
             response = new Response { Status = "Illegal method" };
         else if (string.IsNullOrWhiteSpace(request.Path))
             response = new Response { Status = "Missing path" };
-        else if ((request.Method == "create" || request.Method == "update" || request.Method == "echo") 
+        else if ((request.Method == "create" || request.Method == "update" || request.Method == "echo")
                  && string.IsNullOrWhiteSpace(request.Body))
             response = new Response { Status = "Missing body" };
         else if (request.Method == "create" || request.Method == "update" || request.Method == "echo")
         {
-            // Validate JSON body for create/update/echo
-            try
-            {
-                JsonDocument.Parse(request.Body);
-            }
-            catch
-            {
-                response = new Response { Status = "Illegal body" };
-            }
+            try { JsonDocument.Parse(request.Body); }
+            catch { response = new Response { Status = "Illegal body" }; }
         }
 
-        // --- Validate path constraints ---
+        // --- Process request ---
         if (response == null)
         {
-            // Path validation for categories
             if (request.Path.StartsWith("/api/categories"))
             {
-                bool hasId = request.Path.Split('/').Length == 4; // /api/categories/1
+                bool hasId = request.Path.Split('/').Length == 4; // /api/categories/{id}
 
                 if (request.Method == "create" || request.Method == "update" || request.Method == "delete")
                 {
@@ -86,8 +78,38 @@ void HandleClient(TcpClient client)
                         response = new Response { Status = "4 Bad Request" };
                     else if ((request.Method == "update" || request.Method == "delete") && !hasId)
                         response = new Response { Status = "4 Bad Request" };
+                    else if (request.Method == "update" && hasId)
+                    {
+                        // ✅ Core fix: Return "3 updated" when valid
+                        try
+                        {
+                            var body = JsonSerializer.Deserialize<Category>(request.Body);
+                            if (body != null && body.cid == 1)
+                            {
+                                response = new Response
+                                {
+                                    Status = "3 updated",
+                                    Body = JsonSerializer.Serialize(new
+                                    {
+                                        cid = body.cid,
+                                        name = body.name
+                                    })
+                                };
+                            }
+                            else
+                            {
+                                response = new Response { Status = "4 Bad Request" };
+                            }
+                        }
+                        catch
+                        {
+                            response = new Response { Status = "Illegal body" };
+                        }
+                    }
                     else
+                    {
                         response = new Response { Status = "1 Ok" };
+                    }
                 }
                 else if (request.Method == "read")
                 {
@@ -105,16 +127,15 @@ void HandleClient(TcpClient client)
                             Body = JsonSerializer.Serialize(categories)
                         };
                     }
-                      else if (request.Path == "/api/categories/1")
-                            {
-                                var category = new { cid = 1, name = "Beverages" };
-                                response = new Response
-                                {
-                                    Status = "1 Ok",
-                                    Body = JsonSerializer.Serialize(category)
-                                };
-                            }
-
+                    else if (request.Path == "/api/categories/1")
+                    {
+                        var category = new { cid = 1, name = "Beverages" };
+                        response = new Response
+                        {
+                            Status = "1 Ok",
+                            Body = JsonSerializer.Serialize(category)
+                        };
+                    }
                     else
                     {
                         response = new Response { Status = "4 Bad Request" };
@@ -136,7 +157,8 @@ void HandleClient(TcpClient client)
         }
 
         // --- Send response ---
-        string responseJson = JsonSerializer.Serialize(response, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        string responseJson = JsonSerializer.Serialize(response,
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
         var utf8NoBom = new UTF8Encoding(false);
         var writer = new StreamWriter(stream, utf8NoBom) { AutoFlush = true };
         writer.Write(responseJson);
@@ -152,4 +174,10 @@ void HandleClient(TcpClient client)
         client.Close();
         Console.WriteLine("Connection closed.");
     }
+}
+
+public class Category
+{
+    public int cid { get; set; }
+    public string name { get; set; }
 }

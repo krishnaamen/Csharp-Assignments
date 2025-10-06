@@ -305,7 +305,7 @@ public class PartIITests
     }
 
 
-// (Krishna)
+// (Bhisma)
 
     [Fact]
     public void Request_ReadCategoryWithValidId_ShouldReturnOkAndCategoryInBody()
@@ -330,7 +330,7 @@ public class PartIITests
 
         Assert.Equal(expectedResponse.ToJson(), response.ToJson());
     }
-/*
+
     [Fact]
     public void Request_ReadCategoryWithInvalidId_ShouldReturnNotFound()
     {
@@ -350,7 +350,7 @@ public class PartIITests
     }
 
 
-    /* Update tests  
+      
 
     [Fact]
     public void Request_UpdateCategoryWithValidIdAndBody_ShouldReturnUpdated()
