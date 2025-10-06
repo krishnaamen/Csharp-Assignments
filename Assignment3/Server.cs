@@ -79,47 +79,47 @@ void HandleClient(TcpClient client)
                 bool hasId = request.Path.Split('/').Length == 4; // /api/categories/{id}
 
                 // --- UPDATE ---
-  if (request.Method == "update" && hasId)
-{
-    var idPart = request.Path.Split('/').Last();
-    if (!int.TryParse(idPart, out int pathId))
-    {
-        response = new Response { Status = "4 Bad Request" };
-    }
-    else
-    {
-        try
-        {
-            var body = JsonSerializer.Deserialize<Category>(request.Body);
-            if (body == null)
-            {
-                response = new Response { Status = "Illegal body" };
-            }
-            else
-            {
-                // Find category using path ID, not body.cid
-                var existing = categories.FirstOrDefault(c => c.cid == pathId);
-                if (existing != null)
+                if (request.Method == "update" && hasId)
                 {
-                    existing.name = body.name;
-                    response = new Response
+                    var idPart = request.Path.Split('/').Last();
+                    if (!int.TryParse(idPart, out int pathId))
                     {
-                        Status = "3 updated",
-                        Body = JsonSerializer.Serialize(existing)
-                    };
+                        response = new Response { Status = "4 Bad Request" };
+                    }
+                    else
+                    {
+                        try
+                        {
+                            var body = JsonSerializer.Deserialize<Category>(request.Body);
+                            if (body == null)
+                            {
+                                response = new Response { Status = "Illegal body" };
+                            }
+                            else
+                            {
+                                // Find category using path ID, not body.cid
+                                var existing = categories.FirstOrDefault(c => c.cid == pathId);
+                                if (existing != null)
+                                {
+                                    existing.name = body.name;
+                                    response = new Response
+                                    {
+                                        Status = "3 updated",
+                                        Body = JsonSerializer.Serialize(existing)
+                                    };
+                                }
+                                else
+                                {
+                                    response = new Response { Status = "5 Not found" };
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            response = new Response { Status = "Illegal body" };
+                        }
+                    }
                 }
-                else
-                {
-                    response = new Response { Status = "5 Not found" }; 
-                }
-            }
-        }
-        catch
-        {
-            response = new Response { Status = "Illegal body" };
-        }
-    }
-}
                 // --- READ ---
                 else if (request.Method == "read")
                 {
@@ -227,10 +227,59 @@ void HandleClient(TcpClient client)
                 }
 
                 // --- CREATE / DELETE placeholders ---
-                else if (request.Method == "create" || request.Method == "delete")
+
+                else if (request.Method == "create" && request.Path == "/api/categories")
                 {
-                    response = new Response { Status = "1 Ok" };
+                    try
+                    {
+                        var body = JsonSerializer.Deserialize<Category>(request.Body);
+                        if (body == null || string.IsNullOrWhiteSpace(body.name))
+                        {
+                            response = new Response { Status = "Illegal body" };
+                        }
+                        else
+                        {
+                            // Assign new unique ID
+                            int newId = categories.Any() ? categories.Max(c => c.cid) + 1 : 1;
+                            var newCategory = new Category { cid = newId, name = body.name };
+                            categories.Add(newCategory);
+
+                            response = new Response
+                            {
+                                Status = "2 created",
+                                Body = JsonSerializer.Serialize(newCategory)
+                            };
+                        }
+                    }
+                    catch
+                    {
+                        response = new Response { Status = "Illegal body" };
+                    }
                 }
+
+
+else if (request.Method == "delete" && request.Path.StartsWith("/api/categories/"))
+{
+    var idPart = request.Path.Split('/').Last();
+    if (!int.TryParse(idPart, out int id))
+    {
+        response = new Response { Status = "4 Bad Request" };
+    }
+    else
+    {
+        var categoryToDelete = categories.FirstOrDefault(c => c.cid == id);
+        if (categoryToDelete != null)
+        {
+            categories.Remove(categoryToDelete);
+            response = new Response { Status = "1 Ok" };
+        }
+        else
+        {
+            response = new Response { Status = "5 Not found" };
+        }
+    }
+}
+
                 else
                 {
                     response = new Response { Status = "4 Bad Request" };

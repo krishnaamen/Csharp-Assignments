@@ -451,7 +451,7 @@ public class PartIITests
     }
 
 
-    /* Create Tests  
+    
 
     [Fact]
     public void Request_CreateCategoryWithValidBodyArgument_ShouldCreateNewCategory()
@@ -489,7 +489,7 @@ public class PartIITests
     }
 
 
-    /* Delete Tests  
+    
 
     [Fact]
     public void Request_DeleteCategoryWithValidId_ShouldRemoveCategory()
