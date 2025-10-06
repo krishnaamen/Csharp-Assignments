@@ -112,6 +112,7 @@ void HandleClient(TcpClient client)
                         response = new Response { Status = "Illegal body" };
                     }
                 }
+<<<<<<< HEAD
                 // --- READ ---
                 else if (request.Method == "read")
                 {
@@ -152,6 +153,64 @@ void HandleClient(TcpClient client)
                     }
                 }
                 // --- ECHO ---
+=======
+
+
+
+else if (request.Method == "read")
+{
+    var categories = new List<(int cid, string name)>
+    {
+        (1, "Beverages"),
+        (2, "Condiments"),
+        (3, "Confections")
+    };
+
+    if (request.Path == "/api/categories")
+    {
+        response = new Response
+        {
+            Status = "1 Ok",
+            Body = JsonSerializer.Serialize(categories.Select(c => new { cid = c.cid, name = c.name }))
+        };
+    }
+    else if (request.Path.StartsWith("/api/categories/"))
+    {
+        var idPart = request.Path.Split('/').Last();
+        if (int.TryParse(idPart, out int id))
+        {
+            var match = categories.FirstOrDefault(c => c.cid == id);
+            if (match.cid != 0)
+            {
+                response = new Response
+                {
+                    Status = "1 Ok",
+                    Body = JsonSerializer.Serialize(new { cid = match.cid, name = match.name })
+                };
+            }
+            else
+            {
+                response = new Response { Status = "5 Not found" };
+            }
+        }
+        else
+        {
+            response = new Response { Status = "4 Bad Request" };
+        }
+    }
+    else
+    {
+        response = new Response { Status = "4 Bad Request" };
+    }
+}
+
+
+
+
+
+
+
+>>>>>>> 6226738 (Request read category with invalid should return not found)
                 else if (request.Method == "echo")
                 {
                     response = new Response
@@ -160,6 +219,7 @@ void HandleClient(TcpClient client)
                         Body = request.Body
                     };
                 }
+<<<<<<< HEAD
                 // --- CREATE / DELETE placeholders ---
                 else if (request.Method == "create" || request.Method == "delete")
                 {
@@ -169,7 +229,21 @@ void HandleClient(TcpClient client)
                 {
                     response = new Response { Status = "4 Bad Request" };
                 }
+=======
+
+
+
+
+
+
+
+
+>>>>>>> 6226738 (Request read category with invalid should return not found)
             }
+
+
+
+
             else
             {
                 response = new Response { Status = "5 Not found" };

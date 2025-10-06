@@ -350,8 +350,13 @@ public class PartIITests
     }
 
 
+<<<<<<< HEAD
       
 
+=======
+    /* Update tests  
+/*
+>>>>>>> 6226738 (Request read category with invalid should return not found)
     [Fact]
     public void Request_UpdateCategoryWithValidIdAndBody_ShouldReturnUpdated()
     {
