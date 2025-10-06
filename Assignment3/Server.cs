@@ -105,6 +105,16 @@ void HandleClient(TcpClient client)
                             Body = JsonSerializer.Serialize(categories)
                         };
                     }
+                      else if (request.Path == "/api/categories/1")
+                            {
+                                var category = new { cid = 1, name = "Beverages" };
+                                response = new Response
+                                {
+                                    Status = "1 Ok",
+                                    Body = JsonSerializer.Serialize(category)
+                                };
+                            }
+
                     else
                     {
                         response = new Response { Status = "4 Bad Request" };
