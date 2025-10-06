@@ -14,7 +14,6 @@ server.Start();
 
 Console.WriteLine($"Server is running on port {port}");
 
-// ✅ Persistent in-memory storage for categories
 List<Category> categories = new List<Category>
 {
     new Category { cid = 1, name = "Beverages" },
@@ -80,39 +79,47 @@ void HandleClient(TcpClient client)
                 bool hasId = request.Path.Split('/').Length == 4; // /api/categories/{id}
 
                 // --- UPDATE ---
-                if (request.Method == "update" && hasId)
+  if (request.Method == "update" && hasId)
+{
+    var idPart = request.Path.Split('/').Last();
+    if (!int.TryParse(idPart, out int pathId))
+    {
+        response = new Response { Status = "4 Bad Request" };
+    }
+    else
+    {
+        try
+        {
+            var body = JsonSerializer.Deserialize<Category>(request.Body);
+            if (body == null)
+            {
+                response = new Response { Status = "Illegal body" };
+            }
+            else
+            {
+                // Find category using path ID, not body.cid
+                var existing = categories.FirstOrDefault(c => c.cid == pathId);
+                if (existing != null)
                 {
-                    try
+                    existing.name = body.name;
+                    response = new Response
                     {
-                        var body = JsonSerializer.Deserialize<Category>(request.Body);
-                        if (body == null)
-                        {
-                            response = new Response { Status = "Illegal body" };
-                        }
-                        else
-                        {
-                            var existing = categories.FirstOrDefault(c => c.cid == body.cid);
-                            if (existing != null)
-                            {
-                                existing.name = body.name;
-                                response = new Response
-                                {
-                                    Status = "3 updated",
-                                    Body = JsonSerializer.Serialize(existing)
-                                };
-                            }
-                            else
-                            {
-                                response = new Response { Status = "4 Bad Request" };
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        response = new Response { Status = "Illegal body" };
-                    }
+                        Status = "3 updated",
+                        Body = JsonSerializer.Serialize(existing)
+                    };
                 }
-
+                else
+                {
+                    response = new Response { Status = "5 Not found" }; 
+                }
+            }
+        }
+        catch
+        {
+            response = new Response { Status = "Illegal body" };
+        }
+    }
+}
                 // --- READ ---
                 else if (request.Method == "read")
                 {
@@ -157,52 +164,52 @@ void HandleClient(TcpClient client)
 
 
 
-else if (request.Method == "read")
-{
-    var categories = new List<(int cid, string name)>
+                else if (request.Method == "read")
+                {
+                    var categories = new List<(int cid, string name)>
     {
         (1, "Beverages"),
         (2, "Condiments"),
         (3, "Confections")
     };
 
-    if (request.Path == "/api/categories")
-    {
-        response = new Response
-        {
-            Status = "1 Ok",
-            Body = JsonSerializer.Serialize(categories.Select(c => new { cid = c.cid, name = c.name }))
-        };
-    }
-    else if (request.Path.StartsWith("/api/categories/"))
-    {
-        var idPart = request.Path.Split('/').Last();
-        if (int.TryParse(idPart, out int id))
-        {
-            var match = categories.FirstOrDefault(c => c.cid == id);
-            if (match.cid != 0)
-            {
-                response = new Response
-                {
-                    Status = "1 Ok",
-                    Body = JsonSerializer.Serialize(new { cid = match.cid, name = match.name })
-                };
-            }
-            else
-            {
-                response = new Response { Status = "5 Not found" };
-            }
-        }
-        else
-        {
-            response = new Response { Status = "4 Bad Request" };
-        }
-    }
-    else
-    {
-        response = new Response { Status = "4 Bad Request" };
-    }
-}
+                    if (request.Path == "/api/categories")
+                    {
+                        response = new Response
+                        {
+                            Status = "1 Ok",
+                            Body = JsonSerializer.Serialize(categories.Select(c => new { cid = c.cid, name = c.name }))
+                        };
+                    }
+                    else if (request.Path.StartsWith("/api/categories/"))
+                    {
+                        var idPart = request.Path.Split('/').Last();
+                        if (int.TryParse(idPart, out int id))
+                        {
+                            var match = categories.FirstOrDefault(c => c.cid == id);
+                            if (match.cid != 0)
+                            {
+                                response = new Response
+                                {
+                                    Status = "1 Ok",
+                                    Body = JsonSerializer.Serialize(new { cid = match.cid, name = match.name })
+                                };
+                            }
+                            else
+                            {
+                                response = new Response { Status = "5 Not found" };
+                            }
+                        }
+                        else
+                        {
+                            response = new Response { Status = "4 Bad Request" };
+                        }
+                    }
+                    else
+                    {
+                        response = new Response { Status = "4 Bad Request" };
+                    }
+                }
 
 
 
@@ -228,16 +235,6 @@ else if (request.Method == "read")
                 {
                     response = new Response { Status = "4 Bad Request" };
                 }
-
-
-
-
-
-
-
-
-
-
             }
 
 
@@ -247,6 +244,11 @@ else if (request.Method == "read")
             {
                 response = new Response { Status = "5 Not found" };
             }
+            
+
+
+
+
         }
 
         // --- Send response ---
