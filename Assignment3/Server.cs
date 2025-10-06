@@ -112,7 +112,7 @@ void HandleClient(TcpClient client)
                         response = new Response { Status = "Illegal body" };
                     }
                 }
-<<<<<<< HEAD
+
                 // --- READ ---
                 else if (request.Method == "read")
                 {
@@ -153,7 +153,7 @@ void HandleClient(TcpClient client)
                     }
                 }
                 // --- ECHO ---
-=======
+
 
 
 
@@ -210,7 +210,6 @@ else if (request.Method == "read")
 
 
 
->>>>>>> 6226738 (Request read category with invalid should return not found)
                 else if (request.Method == "echo")
                 {
                     response = new Response
@@ -219,7 +218,7 @@ else if (request.Method == "read")
                         Body = request.Body
                     };
                 }
-<<<<<<< HEAD
+
                 // --- CREATE / DELETE placeholders ---
                 else if (request.Method == "create" || request.Method == "delete")
                 {
@@ -229,7 +228,6 @@ else if (request.Method == "read")
                 {
                     response = new Response { Status = "4 Bad Request" };
                 }
-=======
 
 
 
@@ -238,7 +236,8 @@ else if (request.Method == "read")
 
 
 
->>>>>>> 6226738 (Request read category with invalid should return not found)
+
+
             }
 
 
